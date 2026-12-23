@@ -1,0 +1,40 @@
+name: Build IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build and package 24 IPAs
+        run: |
+          set -e
+          for APP in Pornhub XVideos XNXX SpankBang XHamster YouPorn RedTube Tube8 PornMD Eporner HQporner Tnaflix Drtuber Motherless ThisVid Faphouse Sexvid Beeg Porntrex HClips Empflix KeezMovies SunPorno Nuvid; do
+            echo "=== $APP ==="
+            xcodebuild -project Adult.xcodeproj -scheme "$APP" \
+              -configuration Release -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+              build
+            rm -rf Payload
+            mkdir -p Payload
+            cp -R "build/Build/Products/Release-iphoneos/$APP.app" Payload/
+            zip -r "$APP.ipa" Payload
+          done
+          rm -rf Payload
+          ls -lh *.ipa
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Adult Sites IPA
+          files: |
+            *.ipa
