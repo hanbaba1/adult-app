@@ -8,16 +8,45 @@ enum ProxyConfig {
     static let port = 44425
 }
 
-// Each target sets SiteName/SiteURL in its Info.plist.
-enum SiteConfig {
-    static var url: URL {
-        if let s = Bundle.main.object(forInfoDictionaryKey: "SiteURL") as? String,
-           let u = URL(string: s) {
-            return u
-        }
-        return URL(string: "https://cn.pornhub.com/")!
-    }
+struct Site: Identifiable, Hashable {
+    let name: String
+    let urlString: String
+    var id: String { name }
+    var url: URL { URL(string: urlString)! }
+    var initial: String { String(name.prefix(1)) }
 }
+
+let sites: [Site] = [
+    Site(name: "Pornhub", urlString: "https://cn.pornhub.com/"),
+    Site(name: "XVideos", urlString: "https://www.xvideos.com/"),
+    Site(name: "XNXX", urlString: "https://www.xnxx.com/"),
+    Site(name: "SpankBang", urlString: "https://spankbang.com/"),
+    Site(name: "xHamster", urlString: "https://xhamster.com/"),
+    Site(name: "YouPorn", urlString: "https://www.youporn.com/"),
+    Site(name: "RedTube", urlString: "https://www.redtube.com/"),
+    Site(name: "Tube8", urlString: "https://www.tube8.com/"),
+    Site(name: "PornMD", urlString: "https://www.pornmd.com/"),
+    Site(name: "Eporner", urlString: "https://www.eporner.com/"),
+    Site(name: "HQporner", urlString: "https://hqporner.com/"),
+    Site(name: "Tnaflix", urlString: "https://www.tnaflix.com/"),
+    Site(name: "Drtuber", urlString: "https://www.drtuber.com/"),
+    Site(name: "Motherless", urlString: "https://motherless.com/"),
+    Site(name: "ThisVid", urlString: "https://thisvid.com/"),
+    Site(name: "Faphouse", urlString: "https://faphouse.com/"),
+    Site(name: "Sexvid", urlString: "https://www.sexvid.xxx/"),
+    Site(name: "Beeg", urlString: "https://beeg.com/"),
+    Site(name: "Porntrex", urlString: "https://www.porntrex.com/"),
+    Site(name: "HClips", urlString: "https://hclips.com/"),
+    Site(name: "Empflix", urlString: "https://www.empflix.com/"),
+    Site(name: "KeezMovies", urlString: "https://www.keezmovies.com/"),
+    Site(name: "SunPorno", urlString: "https://www.sunporno.com/"),
+    Site(name: "Nuvid", urlString: "https://www.nuvid.com/"),
+]
+
+let tileColors: [Color] = [
+    .orange, .red, .blue, .purple, .pink, .teal,
+    .indigo, .mint, .brown, .cyan, .green, .yellow,
+]
 
 struct WebView: UIViewRepresentable {
     let url: URL
@@ -38,10 +67,54 @@ struct WebView: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
-struct ContentView: View {
+struct SiteView: View {
+    let site: Site
     var body: some View {
-        WebView(url: SiteConfig.url)
+        WebView(url: site.url)
             .ignoresSafeArea(.container, edges: .bottom)
+            .navigationTitle(site.name)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ContentView: View {
+    private let columns = [
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16),
+        GridItem(.flexible(), spacing: 16),
+    ]
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(Array(sites.enumerated()), id: \.element.id) { index, site in
+                        NavigationLink(value: site) {
+                            VStack(spacing: 6) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 14)
+                                        .fill(tileColors[index % tileColors.count].gradient)
+                                        .frame(width: 60, height: 60)
+                                    Text(site.initial)
+                                        .font(.system(size: 28, weight: .bold))
+                                        .foregroundStyle(.white)
+                                }
+                                Text(site.name)
+                                    .font(.caption)
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                    }
+                }
+                .padding()
+            }
+            .navigationTitle("A")
+            .navigationDestination(for: Site.self) { site in
+                SiteView(site: site)
+            }
+        }
     }
 }
 
