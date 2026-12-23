@@ -8,7 +8,7 @@ enum ProxyConfig {
     static let port = 44425
 }
 
-// Each of the 5 targets sets SiteName/SiteURL in its Info.plist.
+// Each target sets SiteName/SiteURL in its Info.plist.
 enum SiteConfig {
     static var url: URL {
         if let s = Bundle.main.object(forInfoDictionaryKey: "SiteURL") as? String,
