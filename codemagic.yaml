@@ -1,8 +1,8 @@
 workflows:
   ios-ipa:
-    name: Adult Sites IPA
+    name: Adult IPA
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 30
     environment:
       xcode: latest
     scripts:
@@ -12,22 +12,19 @@ workflows:
         script: brew install xcodegen
       - name: Generate project
         script: xcodegen generate
-      - name: Build and package 24 IPAs
+      - name: Build and package Adult IPA
         script: |
           set -e
-          for APP in Pornhub XVideos XNXX SpankBang XHamster YouPorn RedTube Tube8 PornMD Eporner HQporner Tnaflix Drtuber Motherless ThisVid Faphouse Sexvid Beeg Porntrex HClips Empflix KeezMovies SunPorno Nuvid; do
-            echo "=== $APP ==="
-            xcodebuild -project Adult.xcodeproj -scheme "$APP" \
-              -configuration Release -sdk iphoneos \
-              -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-              build
-            rm -rf Payload
-            mkdir -p Payload
-            cp -R "build/Build/Products/Release-iphoneos/$APP.app" Payload/
-            zip -r "$APP.ipa" Payload
-          done
+          xcodebuild -project Adult.xcodeproj -scheme Adult \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
           rm -rf Payload
-          ls -lh *.ipa
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/Adult.app" Payload/
+          zip -r Adult.ipa Payload
+          rm -rf Payload
+          ls -lh Adult.ipa
     artifacts:
-      - "*.ipa"
+      - Adult.ipa
